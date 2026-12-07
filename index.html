@@ -58,6 +58,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .kpi b{display:block;font-size:30px;line-height:1}
 .kpi span{display:block;margin-top:5px;font-size:11.5px;color:var(--mu);font-weight:600}
 
+/* ── season select ── */
+.ssel{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.ssel label{font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:.2em;color:var(--mu)}
+.sbox{position:relative}
+.sbox select{appearance:none;-webkit-appearance:none;background:linear-gradient(135deg,rgba(255,184,28,.14),rgba(255,138,0,.05)),var(--s1);border:1px solid rgba(255,184,28,.45);color:var(--tx);font:inherit;font-size:15px;font-weight:800;padding:11px 44px 11px 16px;border-radius:12px;cursor:pointer;outline:none;min-width:230px}
+.sbox select:focus{box-shadow:0 0 0 3px var(--acs)}
+.sbox select option{background:#15181c;color:#f2f4f7;font-weight:600}
+.sbox:after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--ac);border-bottom:2px solid var(--ac);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.ign{display:block;font-size:11px;font-weight:600;color:var(--di);margin-top:1px}
+.mh .ig{font-size:12.5px;color:var(--mu);font-weight:600;margin-top:2px}
 /* ── round selector ── */
 .rsel{display:flex;gap:8px;overflow-x:auto;margin:0 0 18px;padding-bottom:2px;scrollbar-width:none}
 .rsel::-webkit-scrollbar{display:none}
@@ -242,7 +252,7 @@ td.hi{color:var(--ac)}
 
 <div class="wrap">
  <section class="hero">
-  <div><div class="kick">SCRIM LEAGUE</div><h1>희희낙락 <span>스크림 내전</span></h1><p>회차별 팀 순위와 라운드 기록, 개인 기록을 한곳에서 · 기록은 3회부터</p></div>
+  <div><div class="kick">SCRIM LEAGUE</div><h1>희희낙락 <span>스크림 내전</span></h1></div>
   <div class="kpis" id="kpis"></div>
  </section>
  <div id="main"><div class="load"><div class="spin"></div>기록을 불러오는 중…</div></div>
@@ -288,10 +298,11 @@ function render(){
  if(!D)return;if(VIEW=='a')rAll();else if(VIEW=='h')rHall();else rRound();
 }
 function rRound(){
- if(!D.r.length){$('main').innerHTML='<div class="card"><div class="empty"><b>아직 기록이 없어요</b></div></div>';return}
- var g=null;D.r.forEach(function(x){if(x.n==SEL)g=x});if(!g){g=D.r[0];SEL=g.n}
+ var RL=D.r.filter(played);
+ if(!RL.length){$('main').innerHTML='<div class="card"><div class="empty"><b>아직 기록이 없어요</b>첫 회차 기록이 들어오면 여기에 보여요</div></div>';return}
+ var g=null;RL.forEach(function(x){if(x.n==SEL)g=x});if(!g){g=RL[0];SEL=g.n}
  var pl=played(g),T=g.t,mp=(g.mp&&g.mp.length?g.mp:['','','','']);
- var h='<div class="rsel">'+D.r.map(function(x){return '<button data-r="'+x.n+'" class="'+(x.n==SEL?'on ':'')+(played(x)?'':'pre')+'"><i>'+x.n+'</i><div><b>제 '+x.n+'회</b><span>'+(played(x)?esc(dfmt(x.d,1)):'준비 중')+'</span></div></button>'}).join('')+'</div>';
+ var h='<div class="ssel"><label>SEASON</label><div class="sbox"><select id="ssel">'+RL.map(function(x){return '<option value="'+x.n+'"'+(x.n==SEL?' selected':'')+'>제 '+x.n+'회 · '+esc(dfmt(x.d))+'</option>'}).join('')+'</select></div></div>';
  var memN=T.reduce(function(s,t){return s+t.m.length},0);
  h+='<div class="card fade"><div class="ch"><h2>제 '+g.n+'회 스크림 내전</h2><span class="sub">'+(pl?'최종 결과':'준비 중')+'</span></div><div class="pills"><span class="pill">📅 <b>'+esc(dfmt(g.d))+'</b></span><span class="pill">👥 <b>'+T.length+'</b>팀 · <b>'+memN+'</b>명</span>'+(g.mp&&g.mp.length?'<span class="pill">🗺 '+g.mp.map(esc).join(' → ')+'</span>':'')+'</div>';
  if(pl&&T[0]){var c=T[0];
@@ -325,7 +336,7 @@ function rRound(){
    '<div class="ld"><span>🎯 최고 KD</span><b>'+esc(kd?kd.n:'-')+'</b><em class="n">'+(kd?fx(kd.kd,2):'-')+'</em></div></div>';
   P.sort(function(a,b){return ((g.tn[a.no]||{}).rk||99)-((g.tn[b.no]||{}).rk||99)||a.no-b.no||n0(b.tk)-n0(a.tk)});
   h+='<div class="tw"><table><thead><tr><th class="l">닉네임</th><th>티어</th><th class="l">팀</th><th>1R</th><th>2R</th><th>3R</th><th>4R</th><th>킬</th><th>딜량</th><th>데스</th><th>KD</th><th>생존</th></tr></thead><tbody>';
-  P.forEach(function(p){var t=g.tn[p.no]||{};h+='<tr class="'+(HI==p.n?'me':'')+'"><td class="l">'+(p.mvp?'<span class="star">★ </span>':'')+'<span class="nm" data-p="'+esc(p.n)+'">'+esc(p.n)+'</span></td><td><span class="tg '+tcl(p.ti)+'">'+esc(p.ti||'-')+'</span></td><td class="l"><span class="tsm">'+(t.rk?rk(t.rk):'')+esc(t.nm||'')+'</span></td>'+p.k.map(function(k){return '<td class="num">'+(blank(k)?'-':k)+'</td>'}).join('')+'<td class="num hi">'+fx(p.tk)+'</td><td>'+fmt(p.dm)+'</td><td class="num">'+fx(p.de)+'</td><td class="num">'+fx(p.kd,2)+'</td><td>'+(blank(p.sv)?'-':p.sv+'분')+'</td></tr>'});
+  P.forEach(function(p){var t=g.tn[p.no]||{};h+='<tr class="'+(HI==p.n?'me':'')+'"><td class="l">'+(p.mvp?'<span class="star">★ </span>':'')+'<span class="nm" data-p="'+esc(p.n)+'">'+esc(p.n)+'</span>'+(p.ig?'<span class="ign">🎮 '+esc(p.ig)+'</span>':'')+'</td><td><span class="tg '+tcl(p.ti)+'">'+esc(p.ti||'-')+'</span></td><td class="l"><span class="tsm">'+(t.rk?rk(t.rk):'')+esc(t.nm||'')+'</span></td>'+p.k.map(function(k){return '<td class="num">'+(blank(k)?'-':k)+'</td>'}).join('')+'<td class="num hi">'+fx(p.tk)+'</td><td>'+fmt(p.dm)+'</td><td class="num">'+fx(p.de)+'</td><td class="num">'+fx(p.kd,2)+'</td><td>'+(blank(p.sv)?'-':p.sv+'분')+'</td></tr>'});
   h+='</tbody></table></div><div class="note">KD = 총 킬 ÷ 데스 · 생존은 라운드 평균(분)</div></div>';
  }
  $('main').innerHTML=h;
@@ -352,9 +363,9 @@ function rHall(){
 }
 function openP(n){
  var A=null;(D.a||[]).forEach(function(a){if(a.n==n)A=a});
- var rows=[];D.r.forEach(function(g){g.t.forEach(function(t){if(t.m.indexOf(n)>=0){var p=null;g.p.forEach(function(x){if(x.n==n)p=x});rows.push({g:g,t:t,p:p})}})});
- var av=(D.av||{})[n];
- var h='<div class="mh"><div class="av" style="'+(av?'background-image:url('+esc(av)+')':'')+'">'+(av?'':esc(n.charAt(0)))+'</div><div><div class="kick">PLAYER</div><h3>'+esc(n)+'</h3></div><button class="x" id="mx">✕</button></div>';
+ var rows=[];D.r.filter(played).forEach(function(g){g.t.forEach(function(t){if(t.m.indexOf(n)>=0){var p=null;g.p.forEach(function(x){if(x.n==n)p=x});rows.push({g:g,t:t,p:p})}})});
+ var av=(D.av||{})[n],ig='';rows.forEach(function(r){if(!ig&&r.p&&r.p.ig)ig=r.p.ig});
+ var h='<div class="mh"><div class="av" style="'+(av?'background-image:url('+esc(av)+')':'')+'">'+(av?'':esc(n.charAt(0)))+'</div><div><div class="kick">PLAYER</div><h3>'+esc(n)+'</h3>'+(ig?'<div class="ig">🎮 '+esc(ig)+'</div>':'')+'</div><button class="x" id="mx">✕</button></div>';
  h+='<div class="mst"><div><b class="n">'+(A?A.c:rows.length)+'</b><span>참가</span></div><div><b class="n" style="color:var(--g)">'+(A?A.w:0)+'</b><span>우승</span></div><div><b class="n">'+(A?fx(A.ar,1):'-')+'</b><span>평균 순위</span></div><div><b class="n">'+(A?fx(A.kd,2):'-')+'</b><span>KD</span></div></div>';
  if(rows.length)h+='<div class="tw"><table><thead><tr><th class="l">회차</th><th class="l">팀</th><th>순위</th><th>킬</th><th>딜량</th><th>KD</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td class="l"><b>제 '+r.g.n+'회</b>'+(r.p&&r.p.mvp?' <span class="star">★</span>':'')+'</td><td class="l">'+esc(r.t.nm)+'</td><td>'+(played(r.g)?rk(r.t.rk):'-')+'</td><td class="num">'+(r.p?fx(r.p.tk):'-')+'</td><td>'+(r.p?fmt(r.p.dm):'-')+'</td><td class="num">'+(r.p?fx(r.p.kd,2):'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
  else h+='<div class="empty">스크림 참가 기록이 없어요</div>';
@@ -370,6 +381,7 @@ document.addEventListener('click',function(e){var t;
  if(!e.target.closest('.srch'))$('sug').classList.remove('on');
 });
 document.addEventListener('keydown',function(e){if(e.key=='Escape')$('ov').classList.remove('on')});
+document.addEventListener('change',function(e){if(e.target.id=='ssel'){SEL=+e.target.value;rRound()}});
 $('q').addEventListener('input',function(){var q=this.value.trim().toLowerCase();if(!D)return;
  if(!q){HI='';$('sug').classList.remove('on');render();return}
  var l=D.names.filter(function(n){return n.toLowerCase().indexOf(q)>=0}).slice(0,12);
