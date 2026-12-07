@@ -209,7 +209,7 @@ td.hi{font-weight:800;color:#b9c8ff}
 .mh h3{margin:6px 0 0;font-size:26px;font-weight:800;letter-spacing:-.05em}
 .mh .ig{font-size:12.5px;color:var(--mu);font-weight:500;margin-top:2px}
 .mh .x{margin-left:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);font-size:14px;color:var(--tx)}
-.mst{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:20px 22px 8px}
+.mst{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px 22px 8px}
 .mst div{padding:16px 8px;text-align:center;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--ln)}
 .mst b{display:block;font-size:24px;line-height:1;background:var(--gr2);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 .mst span{font-size:11.5px;color:var(--mu);font-weight:500;display:block;margin-top:6px}
@@ -250,7 +250,7 @@ td.hi{font-weight:800;color:#b9c8ff}
  .lb-r{margin:0 8px 8px}
  .rounds,.leads,.hall{padding-left:12px;padding-right:12px;gap:8px}
  .tw{margin:0 6px 6px}
- .mst{grid-template-columns:repeat(2,1fr)}
+ .mst{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
@@ -372,8 +372,8 @@ function openP(n){
  var rows=[];D.r.filter(played).forEach(function(g){g.t.forEach(function(t){if(t.m.indexOf(n)>=0){var p=null;g.p.forEach(function(x){if(x.n==n)p=x});rows.push({g:g,t:t,p:p})}})});
  var av=(D.av||{})[n],ig='';rows.forEach(function(r){if(!ig&&r.p&&r.p.ig)ig=r.p.ig});
  var h='<div class="mh"><div class="av'+(av?' img':'')+'" style="'+(av?'background-image:url('+esc(av)+')':'')+'">'+(av?'':esc(n.charAt(0)))+'</div><div><div class="kick">PLAYER</div><h3>'+esc(n)+'</h3>'+(ig?'<div class="ig">'+esc(ig)+'</div>':'')+'</div><button class="x" id="mx">✕</button></div>';
- h+='<div class="mst"><div><b class="n">'+(A?A.c:rows.length)+'</b><span>참가</span></div><div><b class="n" style="color:var(--g1)">'+(A?A.w:0)+'</b><span>우승</span></div><div><b class="n">'+(A?fx(A.ar,1):'-')+'</b><span>평균 순위</span></div><div><b class="n">'+(A?fx(A.kd,2):'-')+'</b><span>KD</span></div></div>';
- if(rows.length)h+='<div class="tw"><table><thead><tr><th class="l">회차</th><th class="l">팀</th><th>순위</th><th>킬</th><th>딜량</th><th>KD</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td class="l"><b>제 '+r.g.n+'회</b>'+(r.p&&r.p.mvp?' <span class="star">★</span>':'')+'</td><td class="l">'+esc(r.t.nm)+'</td><td>'+rk(r.t.rk)+'</td><td class="num">'+(r.p?fx(r.p.tk):'-')+'</td><td>'+(r.p?fmt(r.p.dm):'-')+'</td><td class="num">'+(r.p?fx(r.p.kd,2):'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
+ h+='<div class="mst"><div><b class="n">'+(A?A.c:rows.length)+'</b><span>참가</span></div><div><b class="n" style="color:var(--g1)">'+(A?A.w:0)+'</b><span>우승</span></div><div><b class="n">'+(A?fx(A.ar,1):'-')+'</b><span>평균 순위</span></div><div><b class="n">'+(A?fx(A.kd,2):'-')+'</b><span>KD</span></div><div><b class="n">'+(A&&!blank(A.sv)?msv(A.sv):'-')+'</b><span>평균 생존</span></div></div>';
+ if(rows.length)h+='<div class="tw"><table><thead><tr><th class="l">회차</th><th class="l">팀</th><th>순위</th><th>킬</th><th>딜량</th><th>KD</th><th>생존</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td class="l"><b>제 '+r.g.n+'회</b>'+(r.p&&r.p.mvp?' <span class="star">★</span>':'')+'</td><td class="l">'+esc(r.t.nm)+'</td><td>'+rk(r.t.rk)+'</td><td class="num">'+(r.p?fx(r.p.tk):'-')+'</td><td>'+(r.p?fmt(r.p.dm):'-')+'</td><td class="num">'+(r.p?fx(r.p.kd,2):'-')+'</td><td class="num">'+(r.p&&!blank(r.p.sv)?msv(r.p.sv):'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
  else h+='<div class="empty">스크림 참가 기록이 없어요</div>';
  $('mdl').innerHTML=h;$('ov').classList.add('on');
 }
